@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.collections.FXCollections?>
+<?import java.lang.String?>
+
+<VBox xmlns="http://javafx.com/javafx/18" xmlns:fx="http://javafx.com/fxml/1" 
+      fx:controller="ui.controllers.LoginController" 
+      spacing="20" alignment="CENTER" 
+      styleClass="login-container">
+    
+    <children>
+        <HBox alignment="CENTER_RIGHT" maxWidth="1.7976931348623157E308">
+            <children>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="✕" onAction="#handleCloseApp" styleClass="danger-button"/>
+            </children>
+        </HBox>
+        <!-- Title -->
+        <Label text="MuscleForge" styleClass="app-title"/>
+        <Label text="Smart Gym Management System" styleClass="app-subtitle"/>
+        <ScrollPane fitToWidth="true" vbarPolicy="ALWAYS" VBox.vgrow="ALWAYS" styleClass="login-scroll">
+            <content>
+                <VBox spacing="20" alignment="CENTER">
+                    <children>
+                        <!-- Login Form -->
+                        <VBox spacing="15" alignment="CENTER" styleClass="login-form">
+                            <children>
+                                <!-- Username Field -->
+                                <VBox spacing="5">
+                                    <children>
+                                        <Label text="Username:" styleClass="form-label"/>
+                                        <TextField fx:id="usernameField" promptText="Enter username" 
+                                                  styleClass="form-input"/>
+                                    </children>
+                                </VBox>
+                                
+                                <!-- Password Field -->
+                                <VBox spacing="5">
+                                    <children>
+                                        <Label text="Password:" styleClass="form-label"/>
+                                        <PasswordField fx:id="passwordField" promptText="Enter password" 
+                                                      styleClass="form-input"/>
+                                    </children>
+                                </VBox>
+                                
+                                <!-- Role Selection -->
+                                <VBox spacing="5">
+                                    <children>
+                                        <Label text="Role:" styleClass="form-label"/>
+                                        <ComboBox fx:id="roleComboBox" styleClass="form-combobox" prefWidth="200">
+                                            <items>
+                                                <FXCollections fx:factory="observableArrayList">
+                                                    <String fx:value="Admin"/>
+                                                    <String fx:value="Trainer"/>
+                                                    <String fx:value="Member"/>
+                                                </FXCollections>
+                                            </items>
+                                        </ComboBox>
+                                    </children>
+                                </VBox>
+                                
+                                <!-- Login Button -->
+                                <Button fx:id="loginButton" text="Login" styleClass="primary-button" 
+                                        onAction="#handleLogin" prefWidth="200"/>
+                                
+                                <!-- Error Label -->
+                                <Label fx:id="errorLabel" styleClass="error-label" wrapText="true"/>
+                            </children>
+                        </VBox>
+                        
+                        <!-- Sample Login Info -->
+                        <VBox spacing="5" alignment="CENTER" styleClass="sample-info">
+                            <children>
+                                <Label text="Sample Login Credentials:" styleClass="info-header"/>
+                                <Label text="Admin: admin / password" styleClass="info-text"/>
+                                <Label text="Trainer: john_trainer / password" styleClass="info-text"/>
+                                <Label text="Member: mike_member / password" styleClass="info-text"/>
+                            </children>
+                        </VBox>
+                    </children>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </children>
+    
+    <padding>
+        <Insets top="40" right="40" bottom="40" left="40"/>
+    </padding>
+</VBox>

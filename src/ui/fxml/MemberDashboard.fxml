@@ -1,0 +1,423 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns="http://javafx.com/javafx/18" xmlns:fx="http://javafx.com/fxml/1" 
+            fx:controller="ui.controllers.MemberDashboardController" 
+            styleClass="dashboard-container">
+    
+    <left>
+        <!-- Sidebar -->
+        <VBox styleClass="sidebar" spacing="10">
+            <children>
+                <Label text="Member Portal" styleClass="sidebar-header"/>
+                
+                <VBox styleClass="sidebar-menu" spacing="5">
+                    <children>
+                        <Button text="Dashboard" styleClass="menu-button" onAction="#showDashboard"/>
+                        <Button text="My Profile" styleClass="menu-button" onAction="#showProfile"/>
+                        <Button text="Book Training" styleClass="menu-button" onAction="#showTrainingBooking"/>
+                        <Button text="Reserve Equipment" styleClass="menu-button" onAction="#showEquipmentReservation"/>
+                        <Button text="My Progress" styleClass="menu-button" onAction="#showProgress"/>
+                        <Button text="My Workout Plans" styleClass="menu-button" onAction="#showWorkoutPlans"/>
+                        <Button text="Billing &amp; Payments" styleClass="menu-button" onAction="#showBilling"/>
+                        <Button text="Payment History" styleClass="menu-button" onAction="#showPaymentHistory"/>
+                        <Separator style="-fx-background-color: #495057;"/>
+                        <Button text="Logout" styleClass="menu-button" onAction="#handleLogout"/>
+                    </children>
+                </VBox>
+            </children>
+        </VBox>
+    </left>
+    
+    <top>
+        <!-- Header -->
+        <HBox spacing="20" alignment="CENTER_LEFT" style="-fx-background-color: #ffc107; -fx-padding: 20px;">
+            <children>
+                <VBox spacing="5" HBox.hgrow="ALWAYS">
+                    <children>
+                        <Label fx:id="welcomeLabel" text="Welcome, Member!" style="-fx-font-size: 24px; -fx-font-weight: 700; -fx-text-fill: #000000;"/>
+                        <Label fx:id="userInfoLabel" text="member@email.com" style="-fx-text-fill: #000000;"/>
+                    </children>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="currentDateTimeLabel" text="Current Date/Time" style="-fx-text-fill: #000000;"/>
+                <Button text="✕" onAction="#handleCloseApp" styleClass="danger-button"/>
+            </children>
+        </HBox>
+    </top>
+    
+    <center>
+        <!-- Main Content Area -->
+        <ScrollPane fitToWidth="true" vbarPolicy="ALWAYS" styleClass="main-scroll-pane">
+            <content>
+                <VBox spacing="20" style="-fx-padding: 20 20 100 20;">
+                    <children>
+                        <!-- Dashboard Content -->
+                        <VBox fx:id="dashboardContent" spacing="20" VBox.vgrow="ALWAYS">
+                            <children>
+                                <!-- Personal Stats -->
+                                <HBox spacing="20" alignment="CENTER">
+                                    <children>
+                                        <!-- Membership Status Card -->
+                                        <VBox styleClass="card" spacing="10" prefWidth="250" HBox.hgrow="ALWAYS">
+                                            <children>
+                                                <Label text="Membership Status" styleClass="card-header"/>
+                                                <Label fx:id="membershipStatusLabel" text="Active" style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #28a745;"/>
+                                                <Label fx:id="membershipTierLabel" text="Premium" style="-fx-text-fill: #6c757d; -fx-font-size: 14px;"/>
+                                                <Label fx:id="membershipExpiryLabel" text="Expires: 2024-12-31" style="-fx-text-fill: #6c757d; -fx-font-size: 12px;"/>
+                                            </children>
+                                        </VBox>
+                                        
+                                        <!-- Sessions Remaining Card -->
+                                        <VBox styleClass="card" spacing="10" prefWidth="250" HBox.hgrow="ALWAYS">
+                                            <children>
+                                                <Label text="Training Sessions" styleClass="card-header"/>
+                                                <Label fx:id="sessionsRemainingLabel" text="2 / 2" style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #667eea;"/>
+                                                <Label text="This month" style="-fx-text-fill: #6c757d; -fx-font-size: 12px;"/>
+                                            </children>
+                                        </VBox>
+                                        
+                                        <!-- Upcoming Sessions Card -->
+                                        <VBox styleClass="card" spacing="10" prefWidth="250" HBox.hgrow="ALWAYS">
+                                            <children>
+                                                <Label text="Upcoming Sessions" styleClass="card-header"/>
+                                                <Label fx:id="upcomingSessionsLabel" text="3" style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #ffc107;"/>
+                                                <Label text="Next 7 days" style="-fx-text-fill: #6c757d; -fx-font-size: 12px;"/>
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </HBox>
+                                
+                                <!-- Quick Actions -->
+                                <VBox styleClass="card" spacing="15">
+                                    <children>
+                                        <Label text="Quick Actions" styleClass="card-header"/>
+                                        <HBox spacing="15" alignment="CENTER_LEFT">
+                                            <children>
+                                                <Button text="Book Training Session" styleClass="primary-button" onAction="#quickBookTraining"/>
+                                                <Button text="Reserve Equipment" styleClass="secondary-button" onAction="#quickReserveEquipment"/>
+                                                <Button text="View Progress" styleClass="success-button" onAction="#quickViewProgress"/>
+                                                <Button text="Update Profile" styleClass="primary-button" onAction="#quickUpdateProfile"/>
+                                                <Button fx:id="cancelMembershipButton" text="Cancel Membership" styleClass="danger-button" onAction="#cancelMembership"/>
+                                            </children>
+                                        </HBox>
+                                    </children>
+                                </VBox>
+                                
+                                <!-- Recent Bookings -->
+                                <VBox styleClass="card" spacing="15" VBox.vgrow="ALWAYS">
+                                    <children>
+                                        <Label text="Recent Bookings" styleClass="card-header"/>
+                                        <TableView fx:id="recentBookingsTable" prefHeight="250" VBox.vgrow="ALWAYS">
+                                            <columns>
+                                                <TableColumn fx:id="bookingTypeColumn" text="Type" prefWidth="120"/>
+                                                <TableColumn fx:id="bookingDateColumn" text="Date" prefWidth="150"/>
+                                                <TableColumn fx:id="bookingTimeColumn" text="Time" prefWidth="100"/>
+                                                <TableColumn fx:id="bookingTrainerColumn" text="Trainer/Equipment" prefWidth="200"/>
+                                                <TableColumn fx:id="bookingStatusColumn" text="Status" prefWidth="100"/>
+                                                <TableColumn fx:id="bookingActionsColumn" text="Actions" prefWidth="120"/>
+                                            </columns>
+                                        </TableView>
+                                    </children>
+                                </VBox>
+                                
+                                <!-- Progress Summary -->
+                                <VBox styleClass="card" spacing="15">
+                                    <children>
+                                        <Label text="Progress Summary" styleClass="card-header"/>
+                                        <HBox spacing="20" alignment="CENTER">
+                                            <children>
+                                                <VBox spacing="5" alignment="CENTER" HBox.hgrow="ALWAYS">
+                                                    <children>
+                                                        <Label text="Current Weight" style="-fx-font-weight: 600;"/>
+                                                        <Label fx:id="currentWeightLabel" text="180.5 lbs" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #667eea;"/>
+                                                    </children>
+                                                </VBox>
+                                                <VBox spacing="5" alignment="CENTER" HBox.hgrow="ALWAYS">
+                                                    <children>
+                                                        <Label text="Body Fat %" style="-fx-font-weight: 600;"/>
+                                                        <Label fx:id="bodyFatLabel" text="18.5%" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #28a745;"/>
+                                                    </children>
+                                                </VBox>
+                                                <VBox spacing="5" alignment="CENTER" HBox.hgrow="ALWAYS">
+                                                    <children>
+                                                        <Label text="Last Updated" style="-fx-font-weight: 600;"/>
+                                                        <Label fx:id="lastProgressUpdateLabel" text="2024-04-15" style="-fx-font-size: 14px; -fx-text-fill: #6c757d;"/>
+                                                    </children>
+                                                </VBox>
+                                            </children>
+                                        </HBox>
+                                    </children>
+                                </VBox>
+                            </children>
+                        </VBox>
+                        
+                        <!-- Training Booking Content (Initially Hidden) -->
+                        <VBox fx:id="trainingBookingContent" spacing="20" visible="false" managed="false" VBox.vgrow="ALWAYS">
+                            <children>
+                                <Label text="Book Training Session" styleClass="content-header"/>
+                                <VBox styleClass="card" spacing="20">
+                                    <children>
+                                        <Label text="Select Trainer and Time" styleClass="card-header"/>
+                                        <GridPane hgap="20" vgap="15">
+                                            <children>
+                                                <Label text="Trainer:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                                <ComboBox fx:id="trainerComboBox" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="250"/>
+                                                
+                                                <Label text="Date:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                                <DatePicker fx:id="trainingDatePicker" GridPane.rowIndex="1" GridPane.columnIndex="1" prefWidth="250"/>
+                                                
+                                                <Label text="Time:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                                                <ComboBox fx:id="trainingTimeComboBox" GridPane.rowIndex="2" GridPane.columnIndex="1" prefWidth="250"/>
+                                                
+                                                <Label text="Notes:" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                                                <TextArea fx:id="trainingNotesArea" GridPane.rowIndex="3" GridPane.columnIndex="1" prefWidth="250" prefHeight="80"/>
+                                            </children>
+                                        </GridPane>
+                                        <HBox spacing="10">
+                                            <children>
+                                                <Button text="Book Session" styleClass="primary-button" onAction="#bookTrainingSession"/>
+                                                <Button text="Check Availability" styleClass="secondary-button" onAction="#checkTrainerAvailability"/>
+                                            </children>
+                                        </HBox>
+                                    </children>
+                                </VBox>
+                            </children>
+                        </VBox>
+                        
+                        <!-- Equipment Reservation Content (Initially Hidden) -->
+                        <VBox fx:id="equipmentReservationContent" spacing="20" visible="false" managed="false" VBox.vgrow="ALWAYS">
+                            <children>
+                                <Label text="Reserve Equipment" styleClass="content-header"/>
+                                
+                                <!-- My Reservations Section -->
+                                <VBox styleClass="card" spacing="15" VBox.vgrow="ALWAYS">
+                                    <children>
+                                        <Label text="My Equipment Reservations" styleClass="card-header"/>
+                                        <TableView fx:id="reservedEquipmentTable" prefHeight="180" VBox.vgrow="ALWAYS">
+                                            <columns>
+                                                <TableColumn fx:id="reservedEquipmentNameColumn" text="Equipment" prefWidth="180"/>
+                                                <TableColumn fx:id="reservedDateColumn" text="Date" prefWidth="120"/>
+                                                <TableColumn fx:id="reservedTimeColumn" text="Time" prefWidth="150"/>
+                                                <TableColumn fx:id="reservedStatusColumn" text="Status" prefWidth="100"/>
+                                                <TableColumn fx:id="reservedActionsColumn" text="Actions" prefWidth="120"/>
+                                            </columns>
+                                        </TableView>
+                                    </children>
+                                </VBox>
+                                
+                                <!-- Available Equipment Section -->
+                                <VBox styleClass="card" spacing="20" VBox.vgrow="ALWAYS">
+                                    <children>
+                                        <Label text="Available Equipment" styleClass="card-header"/>
+                                        <TableView fx:id="availableEquipmentTable" prefHeight="200" VBox.vgrow="ALWAYS">
+                                            <columns>
+                                                <TableColumn fx:id="equipmentNameColumn" text="Equipment" prefWidth="200"/>
+                                                <TableColumn fx:id="equipmentTypeColumn" text="Type" prefWidth="150"/>
+                                                <TableColumn fx:id="equipmentLocationColumn" text="Location" prefWidth="150"/>
+                                                <TableColumn fx:id="equipmentStatusColumn" text="Status" prefWidth="100"/>
+                                            </columns>
+                                        </TableView>
+                                        <GridPane hgap="20" vgap="15">
+                                            <children>
+                                                <Label text="Date:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                                <DatePicker fx:id="equipmentDatePicker" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="250"/>
+                                                
+                                                <Label text="Start Time:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                                <ComboBox fx:id="equipmentStartTimeComboBox" GridPane.rowIndex="1" GridPane.columnIndex="1" prefWidth="250"/>
+                                                
+                                                <Label text="End Time:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                                                <ComboBox fx:id="equipmentEndTimeComboBox" GridPane.rowIndex="2" GridPane.columnIndex="1" prefWidth="250"/>
+                                            </children>
+                                        </GridPane>
+                                        <HBox spacing="10">
+                                            <children>
+                                                <Button text="Reserve Equipment" styleClass="primary-button" onAction="#reserveEquipment"/>
+                                                <Button text="Check Availability" styleClass="secondary-button" onAction="#checkEquipmentAvailability"/>
+                                                <Button text="Refresh My Reservations" styleClass="success-button" onAction="#refreshReservedEquipment"/>
+                                            </children>
+                                        </HBox>
+                                    </children>
+                                </VBox>
+                            </children>
+                        </VBox>
+
+                        <!-- Progress Tracking Content (Initially Hidden) -->
+                        <VBox fx:id="progressContent" spacing="20" visible="false" managed="false" VBox.vgrow="ALWAYS">
+                            <children>
+                                <Label text="My Progress" styleClass="content-header"/>
+                                
+                                <VBox fx:id="progressEmptyState" styleClass="card" spacing="15" alignment="CENTER" managed="false" visible="false">
+                                    <children>
+                                        <Label text="No progress records found. Ask your trainer to update your progress." style="-fx-font-size: 16px; -fx-text-fill: #6c757d;"/>
+                                    </children>
+                                </VBox>
+
+                                <VBox fx:id="progressDataContent" spacing="20" VBox.vgrow="ALWAYS">
+                                    <children>
+                                        <HBox spacing="20" VBox.vgrow="ALWAYS">
+                                            <children>
+                                                <!-- Chart Area -->
+                                                <VBox styleClass="card" spacing="15" HBox.hgrow="ALWAYS">
+                                                    <children>
+                                                        <Label text="Weight Over Time" styleClass="card-header"/>
+                                                        <javafx.scene.chart.LineChart fx:id="progressWeightChart" prefHeight="300" legendVisible="false">
+                                                            <xAxis>
+                                                                <javafx.scene.chart.CategoryAxis label="Date" side="BOTTOM"/>
+                                                            </xAxis>
+                                                            <yAxis>
+                                                                <javafx.scene.chart.NumberAxis label="Weight (lbs)" side="LEFT"/>
+                                                            </yAxis>
+                                                        </javafx.scene.chart.LineChart>
+                                                    </children>
+                                                </VBox>
+                                            </children>
+                                        </HBox>
+
+                                        <!-- History Table -->
+                                        <VBox styleClass="card" spacing="15" VBox.vgrow="ALWAYS">
+                                            <children>
+                                                <Label text="Progress History" styleClass="card-header"/>
+                                                <TableView fx:id="fullProgressHistoryTable" prefHeight="250" VBox.vgrow="ALWAYS">
+                                                    <columns>
+                                                        <TableColumn fx:id="fullProgressDateColumn" text="Date" prefWidth="120"/>
+                                                        <TableColumn fx:id="fullProgressWeightColumn" text="Weight (lbs)" prefWidth="100"/>
+                                                        <TableColumn fx:id="fullProgressBodyFatColumn" text="Body Fat %" prefWidth="100"/>
+                                                        <TableColumn fx:id="fullProgressMuscleColumn" text="Muscle Mass (lbs)" prefWidth="130"/>
+                                                        <TableColumn fx:id="fullProgressNotesColumn" text="Trainer Notes" prefWidth="300"/>
+                                                    </columns>
+                                                </TableView>
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </VBox>
+                            </children>
+                        </VBox>
+
+                        <!-- Billing & Payments Content (Initially Hidden) -->
+                        <VBox fx:id="billingContent" spacing="20" visible="false" managed="false" VBox.vgrow="ALWAYS">
+                            <children>
+                                <Label text="Billing &amp; Payments" styleClass="content-header"/>
+                                
+                                <!-- Outstanding Fees Summary -->
+                                <HBox spacing="20">
+                                    <children>
+                                        <VBox styleClass="card" spacing="10" prefWidth="300" HBox.hgrow="ALWAYS">
+                                            <children>
+                                                <Label text="Outstanding Balance" styleClass="card-header"/>
+                                                <Label fx:id="outstandingBalanceLabel" text="0.00" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #dc3545;"/>
+                                                <Label text="Total unpaid fees" style="-fx-text-fill: #6c757d; -fx-font-size: 12px;"/>
+                                            </children>
+                                        </VBox>
+                                        <VBox styleClass="card" spacing="10" prefWidth="300" HBox.hgrow="ALWAYS">
+                                            <children>
+                                                <Label text="Last Payment" styleClass="card-header"/>
+                                                <Label fx:id="lastPaymentLabel" text="N/A" style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #28a745;"/>
+                                                <Label fx:id="lastPaymentDateLabel" text="" style="-fx-text-fill: #6c757d; -fx-font-size: 12px;"/>
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </HBox>
+
+                                <!-- Invoices Table -->
+                                <VBox styleClass="card" spacing="15" VBox.vgrow="ALWAYS">
+                                    <children>
+                                        <Label text="My Invoices" styleClass="card-header"/>
+                                        <TableView fx:id="invoicesTable" prefHeight="300" VBox.vgrow="ALWAYS">
+                                            <columns>
+                                                <TableColumn fx:id="invoiceIdColumn" text="Invoice #" prefWidth="100"/>
+                                                <TableColumn fx:id="invoiceDateColumn" text="Date" prefWidth="120"/>
+                                                <TableColumn fx:id="invoiceDueColumn" text="Due Date" prefWidth="120"/>
+                                                <TableColumn fx:id="invoiceAmountColumn" text="Amount" prefWidth="100"/>
+                                                <TableColumn fx:id="invoiceStatusColumn" text="Status" prefWidth="100"/>
+                                                <TableColumn fx:id="invoiceActionsColumn" text="Actions" prefWidth="150"/>
+                                            </columns>
+                                        </TableView>
+                                    </children>
+                                </VBox>
+
+                                <!-- Payment Method Section -->
+                                <VBox styleClass="card" spacing="15">
+                                    <children>
+                                        <Label text="Payment Simulation (TC-03)" styleClass="card-header"/>
+                                        <HBox spacing="15" alignment="CENTER_LEFT">
+                                            <children>
+                                                <Label text="Card Number:"/>
+                                                <TextField fx:id="simulatedCardField" promptText="Enter card number..." prefWidth="250"/>
+                                                <Label text="(Use 4444... for failure)" style="-fx-text-fill: #6c757d; -fx-font-size: 12px;"/>
+                                            </children>
+                                        </HBox>
+                                        <HBox spacing="15" alignment="CENTER_LEFT">
+                                            <children>
+                                                <Button text="Pay Outstanding Balance" styleClass="success-button" onAction="#handlePayBalance"/>
+                                                <Label text="OR click 'Pay Now' in the table above" style="-fx-text-fill: #6c757d; -fx-font-size: 12px;"/>
+                                            </children>
+                                        </HBox>
+                                    </children>
+                                </VBox>
+                                <Region prefHeight="80" VBox.vgrow="NEVER"/>
+                            </children>
+                        </VBox>
+
+                        <!-- Workout Plans Content (Initially Hidden) -->
+                        <VBox fx:id="workoutPlanContent" spacing="20" visible="false" managed="false" VBox.vgrow="ALWAYS">
+                            <children>
+                                <Label text="My Workout Plans" styleClass="content-header"/>
+                                
+                                <HBox spacing="20" VBox.vgrow="ALWAYS">
+                                    <children>
+                                        <!-- Plans List -->
+                                        <VBox styleClass="card" spacing="15" prefWidth="350">
+                                            <children>
+                                                <Label text="Assigned Plans" styleClass="card-header"/>
+                                                <TableView fx:id="workoutPlansTable" VBox.vgrow="ALWAYS">
+                                                    <columns>
+                                                        <TableColumn fx:id="planNameColumn" text="Plan Name" prefWidth="150"/>
+                                                        <TableColumn fx:id="planTrainerColumn" text="Trainer" prefWidth="120"/>
+                                                        <TableColumn fx:id="planStatusColumn" text="Status" prefWidth="80"/>
+                                                    </columns>
+                                                </TableView>
+                                            </children>
+                                        </VBox>
+                                        
+                                        <!-- Selected Plan Details -->
+                                        <VBox styleClass="card" spacing="15" HBox.hgrow="ALWAYS">
+                                            <children>
+                                                <Label text="Exercises in Plan" styleClass="card-header"/>
+                                                <TableView fx:id="planDetailExercisesTable" VBox.vgrow="ALWAYS">
+                                                    <columns>
+                                                        <TableColumn fx:id="detailExerciseNameColumn" text="Exercise" prefWidth="150"/>
+                                                        <TableColumn fx:id="detailExerciseDayColumn" text="Day" prefWidth="100"/>
+                                                        <TableColumn fx:id="detailExerciseSetsColumn" text="Sets" prefWidth="60"/>
+                                                        <TableColumn fx:id="detailExerciseRepsColumn" text="Reps" prefWidth="60"/>
+                                                        <TableColumn fx:id="detailExerciseWeightColumn" text="Weight" prefWidth="80"/>
+                                                        <TableColumn fx:id="detailExerciseRestColumn" text="Rest" prefWidth="60"/>
+                                                    </columns>
+                                                </TableView>
+                                                <VBox spacing="10">
+                                                    <children>
+                                                        <Label text="Plan Description:" style="-fx-font-weight: bold;"/>
+                                                        <Label fx:id="planDescriptionLabel" text="Select a plan to see details" wrapText="true"/>
+                                                        <HBox spacing="20">
+                                                            <children>
+                                                                <Label fx:id="planDurationLabel" text="Duration: N/A"/>
+                                                                <Label fx:id="planDifficultyLabel" text="Difficulty: N/A"/>
+                                                            </children>
+                                                        </HBox>
+                                                    </children>
+                                                </VBox>
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </HBox>
+                            </children>
+                        </VBox>
+                    </children>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+</BorderPane>

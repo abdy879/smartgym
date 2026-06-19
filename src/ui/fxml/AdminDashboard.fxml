@@ -1,0 +1,399 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.DatePicker?>
+
+<BorderPane xmlns="http://javafx.com/javafx/18" xmlns:fx="http://javafx.com/fxml/1" 
+            fx:controller="ui.controllers.AdminDashboardController" 
+            styleClass="dashboard-container">
+    
+    <left>
+        <!-- Sidebar -->
+        <VBox styleClass="sidebar" spacing="10">
+            <children>
+                <Label text="Admin Panel" styleClass="sidebar-header"/>
+                
+                <VBox styleClass="sidebar-menu" spacing="5">
+                    <children>
+                        <Button text="Dashboard" styleClass="menu-button" onAction="#showDashboard"/>
+                        <Button text="Manage Members" styleClass="menu-button" onAction="#showMemberManagement"/>
+                        <Button text="Manage Trainers" styleClass="menu-button" onAction="#showTrainerManagement"/>
+                        <Button text="Manage Equipment" styleClass="menu-button" onAction="#showEquipmentManagement"/>
+                        <Button text="Membership Analytics" styleClass="menu-button" onAction="#showMembershipAnalytics"/>
+                        <Button text="Maintenance Alerts" styleClass="menu-button" onAction="#showMaintenanceAlerts"/>
+                        <Button text="Membership Renewal" styleClass="menu-button" onAction="#showPaymentHistory"/>
+                        <Separator style="-fx-background-color: #495057;"/>
+                        <Button text="Logout" styleClass="menu-button" onAction="#handleLogout"/>
+                    </children>
+                </VBox>
+            </children>
+        </VBox>
+    </left>
+    
+    <top>
+        <!-- Header -->
+        <HBox spacing="20" alignment="CENTER_LEFT" style="-fx-background-color: #ffc107; -fx-padding: 20px;">
+            <children>
+                <VBox spacing="5" HBox.hgrow="ALWAYS">
+                    <children>
+                        <Label fx:id="welcomeLabel" text="Welcome, Admin!" style="-fx-font-size: 24px; -fx-font-weight: 700; -fx-text-fill: #000000;"/>
+                        <Label fx:id="userInfoLabel" text="admin@muscleforge.com" style="-fx-text-fill: #000000;"/>
+                    </children>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="currentDateTimeLabel" text="Current Date/Time" style="-fx-text-fill: #000000;"/>
+                <Button text="✕" onAction="#handleCloseApp" styleClass="danger-button"/>
+            </children>
+        </HBox>
+    </top>
+    
+    <center>
+        <!-- Main Content Area -->
+        <ScrollPane fitToWidth="true" vbarPolicy="ALWAYS" styleClass="main-scroll-pane">
+            <content>
+                <VBox spacing="20" style="-fx-padding: 20px;" VBox.vgrow="ALWAYS">
+                    <children>
+                        <!-- Dashboard Content -->
+                        <VBox fx:id="dashboardContent" spacing="20">
+                            <children>
+                                <!-- Statistics Cards -->
+                                <HBox spacing="20" alignment="CENTER">
+                                    <children>
+                                        <!-- Total Members Card -->
+                                        <VBox styleClass="card" spacing="10" prefWidth="200" HBox.hgrow="ALWAYS">
+                                            <children>
+                                                <Label text="Total Members" styleClass="card-header"/>
+                                                <Label fx:id="totalMembersLabel" text="0" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #667eea;"/>
+                                                <Label text="Active members" style="-fx-text-fill: #6c757d; -fx-font-size: 12px;"/>
+                                            </children>
+                                        </VBox>
+                                        
+                                        <!-- Total Trainers Card -->
+                                        <VBox styleClass="card" spacing="10" prefWidth="200" HBox.hgrow="ALWAYS">
+                                            <children>
+                                                <Label text="Total Trainers" styleClass="card-header"/>
+                                                <Label fx:id="totalTrainersLabel" text="0" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #28a745;"/>
+                                                <Label text="Available trainers" style="-fx-text-fill: #6c757d; -fx-font-size: 12px;"/>
+                                            </children>
+                                        </VBox>
+                                        
+                                        <!-- Total Equipment Card -->
+                                        <VBox styleClass="card" spacing="10" prefWidth="200" HBox.hgrow="ALWAYS">
+                                            <children>
+                                                <Label text="Total Equipment" styleClass="card-header"/>
+                                                <Label fx:id="totalEquipmentLabel" text="0" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #ffc107;"/>
+                                                <Label text="Available equipment" style="-fx-text-fill: #6c757d; -fx-font-size: 12px;"/>
+                                            </children>
+                                        </VBox>
+                                        
+                                        <!-- Monthly Revenue Card -->
+                                        <VBox styleClass="card" spacing="10" prefWidth="200" HBox.hgrow="ALWAYS">
+                                            <children>
+                                                <Label text="Monthly Revenue" styleClass="card-header"/>
+                                                <Label fx:id="monthlyRevenueLabel" text="0.00" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #dc3545;"/>
+                                                <Label text="Last 30 days" style="-fx-text-fill: #6c757d; -fx-font-size: 12px;"/>
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </HBox>
+                                
+                                <!-- Recent Activity -->
+                                <VBox styleClass="card" spacing="15" VBox.vgrow="ALWAYS">
+                                    <children>
+                                        <Label text="Recent Activity" styleClass="card-header"/>
+                                        <TableView fx:id="recentActivityTable" prefHeight="200" VBox.vgrow="ALWAYS">
+                                            <columns>
+                                                <TableColumn fx:id="activityTypeColumn" text="Type" prefWidth="150"/>
+                                                <TableColumn fx:id="activityDescriptionColumn" text="Description" prefWidth="300"/>
+                                                <TableColumn fx:id="activityDateColumn" text="Date" prefWidth="150"/>
+                                                <TableColumn fx:id="activityUserColumn" text="User" prefWidth="150"/>
+                                            </columns>
+                                        </TableView>
+                                    </children>
+                                </VBox>
+                                
+                                <!-- Quick Actions -->
+                                <VBox styleClass="card" spacing="15">
+                                    <children>
+                                        <Label text="Quick Actions" styleClass="card-header"/>
+                                        <HBox spacing="15" alignment="CENTER_LEFT">
+                                            <children>
+                                                <Button text="Register New Member" styleClass="primary-button" onAction="#registerNewMember"/>
+                                                <Button text="Process Payment" styleClass="success-button" onAction="#processFeePayment"/>
+                                                <Button text="Add Equipment" styleClass="secondary-button" onAction="#addEquipment"/>
+                                                <Button text="Generate Reports" styleClass="success-button" onAction="#generateReports"/>
+                                                <Button text="View Maintenance" styleClass="danger-button" onAction="#viewMaintenance"/>
+                                            </children>
+                                        </HBox>
+                                    </children>
+                                </VBox>
+                            </children>
+                        </VBox>
+                        
+                        <!-- Member Management Content (Initially Hidden) -->
+                        <VBox fx:id="memberManagementContent" spacing="20" visible="false" managed="false">
+                            <children>
+                                <Label text="Member Management" styleClass="content-header"/>
+                                <HBox spacing="10" alignment="CENTER_LEFT">
+                                    <children>
+                                        <Button text="Add Member" styleClass="primary-button" onAction="#addMember"/>
+                                        <Button text="Refresh" styleClass="secondary-button" onAction="#refreshMembers"/>
+                                        <TextField fx:id="memberSearchField" promptText="Search members..." prefWidth="200"/>
+                                        <Button text="Search" styleClass="secondary-button" onAction="#searchMembers"/>
+                                    </children>
+                                </HBox>
+                                <TableView fx:id="membersTable" prefHeight="400" VBox.vgrow="ALWAYS">
+                                    <columns>
+                                        <TableColumn fx:id="memberIdColumn" text="ID" prefWidth="80"/>
+                                        <TableColumn fx:id="memberNameColumn" text="Name" prefWidth="200"/>
+                                        <TableColumn fx:id="memberEmailColumn" text="Email" prefWidth="250"/>
+                                        <TableColumn fx:id="memberJoinDateColumn" text="Join Date" prefWidth="120"/>
+                                        <TableColumn fx:id="memberStatusColumn" text="Status" prefWidth="100"/>
+                                        <TableColumn fx:id="memberActionsColumn" text="Actions" prefWidth="150"/>
+                                    </columns>
+                                </TableView>
+                            </children>
+                        </VBox>
+
+                        <!-- UC-13 Trainer Allocation -->
+                        <VBox fx:id="trainerAllocationContent" spacing="20" visible="false" managed="false">
+                            <children>
+                                <Label text="Dynamic Trainer Allocation" styleClass="content-header"/>
+                                <VBox styleClass="card" spacing="12">
+                                    <children>
+                                        <Label text="Select Scheduled Session" styleClass="card-header"/>
+                                        <ComboBox fx:id="allocationBookingComboBox" prefWidth="500"/>
+                                        <HBox spacing="10">
+                                            <children>
+                                                <Button text="Find Substitute" styleClass="primary-button" onAction="#findSubstituteTrainer"/>
+                                                <Button text="Assign Substitute" styleClass="success-button" onAction="#assignSubstituteTrainer"/>
+                                            </children>
+                                        </HBox>
+                                        <Label fx:id="allocationResultLabel" text="No substitute allocated yet."/>
+                                    </children>
+                                </VBox>
+                            </children>
+                        </VBox>
+
+                        <!-- UC-05 Equipment Monitoring -->
+                        <VBox fx:id="equipmentMonitoringContent" spacing="20" visible="false" managed="false">
+                            <children>
+                                <Label text="Real-Time Equipment Monitoring" styleClass="content-header"/>
+                                
+                                <!-- Active Alerts Dashboard -->
+                                <VBox styleClass="card" spacing="15">
+                                    <children>
+                                        <HBox spacing="15" alignment="CENTER_LEFT">
+                                            <children>
+                                                <Label text="Active Maintenance Alerts" styleClass="card-header"/>
+                                                <Label fx:id="alertCountLabel" text="0 Active" style="-fx-text-fill: #dc3545; -fx-font-weight: bold;"/>
+                                                <Button text="Refresh All Alerts" styleClass="primary-button" onAction="#refreshMaintenanceAlerts"/>
+                                                <Button text="Restock All Equipment" styleClass="success-button" onAction="#restockAllEquipment"/>
+                                            </children>
+                                        </HBox>
+                                        <TableView fx:id="maintenanceAlertsTable" prefHeight="250">
+                                            <columns>
+                                                <TableColumn fx:id="alertPriorityColumn" text="Priority" prefWidth="80"/>
+                                                <TableColumn fx:id="alertEquipmentColumn" text="Equipment" prefWidth="150"/>
+                                                <TableColumn fx:id="alertMessageColumn" text="Message" prefWidth="250"/>
+                                                <TableColumn fx:id="alertDateColumn" text="Date" prefWidth="120"/>
+                                                <TableColumn fx:id="alertStatusColumn" text="Status" prefWidth="100"/>
+                                                <TableColumn fx:id="alertActionsColumn" text="Actions" prefWidth="150"/>
+                                            </columns>
+                                        </TableView>
+                                    </children>
+                                </VBox>
+                                
+                                <!-- Equipment Event Processing -->
+                                <VBox styleClass="card" spacing="12">
+                                    <children>
+                                        <Label text="Process Equipment Event" styleClass="card-header"/>
+                                        <GridPane hgap="10" vgap="10">
+                                            <children>
+                                                <Label text="Equipment" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                                                <ComboBox fx:id="monitorEquipmentComboBox" prefWidth="280" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                                                <Label text="Status" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                                                <ComboBox fx:id="monitorStatusComboBox" prefWidth="180" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                                                <Label text="Usage + " GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                                                <Spinner fx:id="usageIncrementSpinner" prefWidth="120" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                                            </children>
+                                        </GridPane>
+                                        <HBox spacing="10">
+                                            <children>
+                                                <Button text="Process Event" styleClass="primary-button" onAction="#processEquipmentEvent"/>
+                                                <Button text="Generate Test Alert" styleClass="secondary-button" onAction="#generateTestAlert"/>
+                                            </children>
+                                        </HBox>
+                                    </children>
+                                </VBox>
+                            </children>
+                        </VBox>
+
+                        <!-- UC-04 Membership Renewal -->
+                        <VBox fx:id="membershipRenewalContent" spacing="20" visible="false" managed="false">
+                            <children>
+                                <Label text="Process Membership Renewal" styleClass="content-header"/>
+                                <VBox styleClass="card" spacing="12">
+                                    <children>
+                                        <Label text="Select Membership" styleClass="card-header"/>
+                                        <ComboBox fx:id="renewalMembershipComboBox" prefWidth="500"/>
+                                        <HBox spacing="10">
+                                            <children>
+                                                <Label text="Months"/>
+                                                <ComboBox fx:id="renewalMonthsComboBox" prefWidth="100"/>
+                                                <Label text="Payment Method"/>
+                                                <ComboBox fx:id="renewalPaymentMethodComboBox" prefWidth="180"/>
+                                                <Button text="Renew Now" styleClass="success-button" onAction="#processMembershipRenewal"/>
+                                            </children>
+                                        </HBox>
+                                        <Label fx:id="renewalStatusLabel" text="Renewal status will appear here."/>
+                                    </children>
+                                </VBox>
+                            </children>
+                        </VBox>
+
+                        <!-- UC-14 Analytics -->
+                        <VBox fx:id="analyticsContent" spacing="20" visible="false" managed="false">
+                            <children>
+                                <Label text="Membership Analytics" styleClass="content-header"/>
+                                
+                                <!-- Analytics Filters -->
+                                <VBox styleClass="card" spacing="15">
+                                    <children>
+                                        <Label text="Analytics Filters" styleClass="card-header"/>
+                                        <GridPane hgap="20" vgap="10">
+                                            <children>
+                                                <Label text="Date Range:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                                                <HBox spacing="10" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                                    <children>
+                                                        <DatePicker fx:id="analyticsStartDate" prefWidth="150"/>
+                                                        <Label text="to"/>
+                                                        <DatePicker fx:id="analyticsEndDate" prefWidth="150"/>
+                                                    </children>
+                                                </HBox>
+                                                
+                                                <Label text="Membership Tier:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                                                <ComboBox fx:id="analyticsTierFilter" prefWidth="200" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                                                
+                                                <Label text="Data Type:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                                                <ComboBox fx:id="analyticsDataType" prefWidth="200" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                                            </children>
+                                        </GridPane>
+                                        <HBox spacing="10">
+                                            <children>
+                                                <Button text="Apply Filters" styleClass="primary-button" onAction="#applyAnalyticsFilters"/>
+                                                <Button text="Reset Filters" styleClass="secondary-button" onAction="#resetAnalyticsFilters"/>
+                                                <Button text="Refresh Analytics" styleClass="success-button" onAction="#refreshAnalyticsView"/>
+                                                <Button text="Export CSV" styleClass="secondary-button" onAction="#exportAnalyticsCsv"/>
+                                                <Button text="Export PDF" styleClass="secondary-button" onAction="#exportAnalyticsPdf"/>
+                                            </children>
+                                        </HBox>
+                                    </children>
+                                </VBox>
+                                
+                                <!-- Key Metrics Cards -->
+                                <HBox spacing="20" alignment="CENTER">
+                                    <children>
+                                        <VBox styleClass="card" spacing="10" prefWidth="200">
+                                            <children>
+                                                <Label text="Total Members" styleClass="card-header"/>
+                                                <Label fx:id="analyticsTotalMembers" text="0" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #667eea;"/>
+                                                <Label fx:id="analyticsMemberGrowth" text="+0%" style="-fx-text-fill: #28a745; -fx-font-size: 14px;"/>
+                                            </children>
+                                        </VBox>
+                                        
+                                        <VBox styleClass="card" spacing="10" prefWidth="200">
+                                            <children>
+                                                <Label text="Active Members" styleClass="card-header"/>
+                                                <Label fx:id="analyticsActiveMembers" text="0" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #28a745;"/>
+                                                <Label fx:id="analyticsActivePercentage" text="0%" style="-fx-text-fill: #6c757d; -fx-font-size: 14px;"/>
+                                            </children>
+                                        </VBox>
+                                        
+                                        <VBox styleClass="card" spacing="10" prefWidth="200">
+                                            <children>
+                                                <Label text="Monthly Revenue" styleClass="card-header"/>
+                                                <Label fx:id="analyticsMonthlyRevenue" text="\$0" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #ffc107;"/>
+                                                <Label fx:id="analyticsRevenueGrowth" text="+0%" style="-fx-text-fill: #28a745; -fx-font-size: 14px;"/>
+                                            </children>
+                                        </VBox>
+                                        
+                                        <VBox styleClass="card" spacing="10" prefWidth="200">
+                                            <children>
+                                                <Label text="New Members" styleClass="card-header"/>
+                                                <Label fx:id="analyticsNewMembers" text="0" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #dc3545;"/>
+                                                <Label fx:id="analyticsNewMemberTrend" text="This month" style="-fx-text-fill: #6c757d; -fx-font-size: 14px;"/>
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </HBox>
+                                
+                                <!-- Interactive Charts -->
+                                <VBox styleClass="card" spacing="15">
+                                    <children>
+                                        <HBox spacing="15" alignment="CENTER_LEFT">
+                                            <children>
+                                                <Label text="Interactive Charts" styleClass="card-header"/>
+                                                <ComboBox fx:id="chartTypeSelector" prefWidth="150"/>
+                                                <Button text="Toggle Chart View" styleClass="secondary-button" onAction="#toggleChartView"/>
+                                            </children>
+                                        </HBox>
+                                        <HBox spacing="16">
+                                            <children>
+                                                <VBox spacing="10">
+                                                    <children>
+                                                        <PieChart fx:id="tierDistributionChart" prefWidth="360" prefHeight="260"/>
+                                                        <Label text="Membership Distribution" style="-fx-font-weight: 600; -fx-text-fill: #495057;"/>
+                                                    </children>
+                                                </VBox>
+                                                <VBox spacing="10">
+                                                    <children>
+                                                        <BarChart fx:id="bookingTypeChart" prefWidth="420" prefHeight="260">
+                                                            <xAxis>
+                                                                <CategoryAxis label="Booking Type"/>
+                                                            </xAxis>
+                                                            <yAxis>
+                                                                <NumberAxis label="Count"/>
+                                                            </yAxis>
+                                                        </BarChart>
+                                                        <Label text="Booking Statistics" style="-fx-font-weight: 600; -fx-text-fill: #495057;"/>
+                                                    </children>
+                                                </VBox>
+                                            </children>
+                                        </HBox>
+                                        <VBox spacing="10">
+                                            <children>
+                                                <LineChart fx:id="revenueTrendChart" prefWidth="800" prefHeight="200">
+                                                    <xAxis>
+                                                        <CategoryAxis label="Month"/>
+                                                    </xAxis>
+                                                    <yAxis>
+                                                        <NumberAxis label="Revenue ($)"/>
+                                                    </yAxis>
+                                                </LineChart>
+                                                <Label text="Revenue Trend" style="-fx-font-weight: 600; -fx-text-fill: #495057;"/>
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </VBox>
+                                
+                                <!-- Detailed Summary -->
+                                <VBox styleClass="card" spacing="15">
+                                    <children>
+                                        <Label text="Analytics Summary" styleClass="card-header"/>
+                                        <TextArea fx:id="analyticsSummaryText" prefHeight="120" wrapText="true" 
+                                                  style="-fx-background-color: #f8f9fa; -fx-border-color: #dee2e6; -fx-border-radius: 5px;"/>
+                                    </children>
+                                </VBox>
+                            </children>
+                        </VBox>
+                        
+                    </children>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+</BorderPane>

@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.DatePicker?>
+
+<BorderPane xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1" 
+            fx:controller="ui.controllers.TrainerDashboardController" 
+            styleClass="dashboard-container">
+    
+    <left>
+        <!-- Sidebar -->
+        <VBox styleClass="sidebar" spacing="10">
+            <children>
+                <Label text="Trainer Portal" styleClass="sidebar-header"/>
+                
+                <VBox styleClass="sidebar-menu" spacing="5">
+                    <children>
+                        <Button text="Dashboard" styleClass="menu-button" onAction="#showDashboard"/>
+                        <Button text="My Schedule" styleClass="menu-button" onAction="#showSchedule"/>
+                        <Button text="Create Workout Plan" styleClass="menu-button" onAction="#showWorkoutPlanCreation"/>
+                        <Button text="Client Progress" styleClass="menu-button" onAction="#showClientProgress"/>
+                        <Button text="My Clients" styleClass="menu-button" onAction="#showClients"/>
+                        <Button text="Equipment Status" styleClass="menu-button" onAction="#showEquipmentStatus"/>
+                        <Separator style="-fx-background-color: #495057;"/>
+                        <Button text="Logout" styleClass="menu-button" onAction="#handleLogout"/>
+                    </children>
+                </VBox>
+            </children>
+        </VBox>
+    </left>
+    
+    <top>
+        <!-- Header -->
+        <HBox spacing="20" alignment="CENTER_LEFT" style="-fx-background-color: #ffc107; -fx-padding: 20px;">
+            <children>
+                <VBox spacing="5">
+                    <children>
+                        <Label fx:id="welcomeLabel" text="Welcome, Trainer!" style="-fx-font-size: 24px; -fx-font-weight: 700; -fx-text-fill: #000000;"/>
+                        <Label fx:id="userInfoLabel" text="trainer@muscleforge.com" style="-fx-text-fill: #000000;"/>
+                    </children>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="currentDateTimeLabel" text="Current Date/Time" style="-fx-text-fill: #000000;"/>
+                <Button text="✕" onAction="#handleCloseApp" styleClass="danger-button"/>
+            </children>
+        </HBox>
+    </top>
+    
+    <center>
+        <!-- Main Content Area -->
+        <ScrollPane fitToWidth="true" vbarPolicy="ALWAYS">
+            <content>
+                <VBox spacing="20" style="-fx-padding: 20px;">
+                    <children>
+                        <!-- Dashboard Content -->
+                        <VBox fx:id="dashboardContent" spacing="20">
+                            <children>
+                                <!-- Trainer Stats -->
+                                <HBox spacing="20" alignment="CENTER">
+                                    <children>
+                                        <!-- Today's Sessions Card -->
+                                        <VBox styleClass="card" spacing="10" prefWidth="250">
+                                            <children>
+                                                <Label text="Today's Sessions" styleClass="card-header"/>
+                                                <Label fx:id="todaySessionsLabel" text="3" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #667eea;"/>
+                                                <Label text="Scheduled today" style="-fx-text-fill: #6c757d; -fx-font-size: 12px;"/>
+                                            </children>
+                                        </VBox>
+                                        
+                                        <!-- Total Clients Card -->
+                                        <VBox styleClass="card" spacing="10" prefWidth="250">
+                                            <children>
+                                                <Label text="Total Clients" styleClass="card-header"/>
+                                                <Label fx:id="totalClientsLabel" text="15" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #28a745;"/>
+                                                <Label text="Active clients" style="-fx-text-fill: #6c757d; -fx-font-size: 12px;"/>
+                                            </children>
+                                        </VBox>
+                                        
+                                        <!-- Weekly Hours Card -->
+                                        <VBox styleClass="card" spacing="10" prefWidth="250">
+                                            <children>
+                                                <Label text="Weekly Hours" styleClass="card-header"/>
+                                                <Label fx:id="weeklyHoursLabel" text="25" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #ffc107;"/>
+                                                <Label text="Hours this week" style="-fx-text-fill: #6c757d; -fx-font-size: 12px;"/>
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </HBox>
+                                
+                                <!-- Quick Actions -->
+                                <VBox styleClass="card" spacing="15">
+                                    <children>
+                                        <Label text="Quick Actions" styleClass="card-header"/>
+                                        <HBox spacing="15" alignment="CENTER_LEFT">
+                                            <children>
+                                                <Button text="Create Workout Plan" styleClass="primary-button" onAction="#quickCreateWorkout"/>
+                                                <Button text="View Schedule" styleClass="secondary-button" onAction="#quickViewSchedule"/>
+                                                <Button text="Update Progress" styleClass="success-button" onAction="#quickUpdateProgress"/>
+                                                <Button text="Client Reports" styleClass="danger-button" onAction="#quickClientReports"/>
+                                            </children>
+                                        </HBox>
+                                    </children>
+                                </VBox>
+                                
+                                <!-- Today's Schedule -->
+                                <VBox styleClass="card" spacing="15">
+                                    <children>
+                                        <Label text="Today's Schedule" styleClass="card-header"/>
+                                        <TableView fx:id="todayScheduleTable" prefHeight="300">
+                                            <columns>
+                                                <TableColumn fx:id="scheduleTimeColumn" text="Time" prefWidth="100"/>
+                                                <TableColumn fx:id="scheduleClientColumn" text="Client" prefWidth="200"/>
+                                                <TableColumn fx:id="scheduleTypeColumn" text="Type" prefWidth="150"/>
+                                                <TableColumn fx:id="scheduleStatusColumn" text="Status" prefWidth="100"/>
+                                                <TableColumn fx:id="scheduleActionsColumn" text="Actions" prefWidth="150"/>
+                                            </columns>
+                                        </TableView>
+                                    </children>
+                                </VBox>
+                                
+                                <!-- Recent Client Updates -->
+                                <VBox styleClass="card" spacing="15">
+                                    <children>
+                                        <Label text="Recent Client Updates" styleClass="card-header"/>
+                                        <TableView fx:id="recentUpdatesTable" prefHeight="250">
+                                            <columns>
+                                                <TableColumn fx:id="updateClientColumn" text="Client" prefWidth="200"/>
+                                                <TableColumn fx:id="updateTypeColumn" text="Update Type" prefWidth="150"/>
+                                                <TableColumn fx:id="updateDateColumn" text="Date" prefWidth="120"/>
+                                                <TableColumn fx:id="updateNotesColumn" text="Notes" prefWidth="300"/>
+                                            </columns>
+                                        </TableView>
+                                    </children>
+                                </VBox>
+                            </children>
+                        </VBox>
+                        
+                        <!-- Client Progress Content (Initially Hidden) -->
+                        <VBox fx:id="clientProgressContent" spacing="20" visible="false" managed="false">
+                            <children>
+                                <Label text="Client Progress Tracking" styleClass="content-header"/>
+                                
+                                <!-- Client Selection -->
+                                <VBox styleClass="card" spacing="15">
+                                    <children>
+                                        <HBox spacing="15" alignment="CENTER_LEFT">
+                                            <children>
+                                                <Label text="Select Client:" styleClass="card-header"/>
+                                                <ComboBox fx:id="progressClientComboBox" prefWidth="250"/>
+                                                <Button text="Load Progress" styleClass="primary-button" onAction="#loadClientProgress"/>
+                                                <Button text="Update Progress" styleClass="success-button" onAction="#updateClientProgress"/>
+                                            </children>
+                                        </HBox>
+                                    </children>
+                                </VBox>
+                                
+                                <!-- Progress Details -->
+                                <VBox styleClass="card" spacing="15">
+                                    <children>
+                                        <Label text="Progress Overview" styleClass="card-header"/>
+                                        <HBox spacing="20" alignment="CENTER">
+                                            <children>
+                                                <VBox spacing="10" alignment="CENTER">
+                                                    <children>
+                                                        <Label text="Current Weight" style="-fx-font-weight: 600;"/>
+                                                        <Label fx:id="progressWeightLabel" text="180.5 lbs" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #667eea;"/>
+                                                    </children>
+                                                </VBox>
+                                                <VBox spacing="10" alignment="CENTER">
+                                                    <children>
+                                                        <Label text="Body Fat %" style="-fx-font-weight: 600;"/>
+                                                        <Label fx:id="progressBodyFatLabel" text="18.5%" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #28a745;"/>
+                                                    </children>
+                                                </VBox>
+                                                <VBox spacing="10" alignment="CENTER">
+                                                    <children>
+                                                        <Label text="Muscle Mass" style="-fx-font-weight: 600;"/>
+                                                        <Label fx:id="progressMuscleLabel" text="150.2 lbs" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #ffc107;"/>
+                                                    </children>
+                                                </VBox>
+                                                <VBox spacing="10" alignment="CENTER">
+                                                    <children>
+                                                        <Label text="Progress Score" style="-fx-font-weight: 600;"/>
+                                                        <Label fx:id="progressScoreLabel" text="85%" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #dc3545;"/>
+                                                    </children>
+                                                </VBox>
+                                            </children>
+                                        </HBox>
+                                        
+                                        <!-- Progress History Table -->
+                                        <TableView fx:id="progressHistoryTable" prefHeight="250">
+                                            <columns>
+                                                <TableColumn fx:id="progressDateColumn" text="Date" prefWidth="120"/>
+                                                <TableColumn fx:id="progressWeightColumn" text="Weight" prefWidth="100"/>
+                                                <TableColumn fx:id="progressBodyFatColumn" text="Body Fat %" prefWidth="100"/>
+                                                <TableColumn fx:id="progressMuscleColumn" text="Muscle Mass" prefWidth="100"/>
+                                                <TableColumn fx:id="progressNotesColumn" text="Notes" prefWidth="200"/>
+                                                <TableColumn fx:id="progressActionsColumn" text="Actions" prefWidth="120"/>
+                                            </columns>
+                                        </TableView>
+                                    </children>
+                                </VBox>
+                            </children>
+                        </VBox>
+                        
+                        <!-- Workout Plan Creation Content (Initially Hidden) -->
+                        <VBox fx:id="workoutPlanCreationContent" spacing="20" visible="false" managed="false">
+                            <children>
+                                <Label text="Create Workout Plan" styleClass="content-header"/>
+                                <VBox styleClass="card" spacing="20">
+                                    <children>
+                                        <Label text="Plan Details" styleClass="card-header"/>
+                                        <GridPane hgap="20" vgap="15">
+                                            <children>
+                                                <Label text="Client:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                                <ComboBox fx:id="clientComboBox" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="250"/>
+                                                
+                                                <Label text="Plan Name:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                                <TextField fx:id="planNameField" GridPane.rowIndex="1" GridPane.columnIndex="1" prefWidth="250"/>
+                                                
+                                                <Label text="Description:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                                                <TextArea fx:id="planDescriptionArea" GridPane.rowIndex="2" GridPane.columnIndex="1" prefWidth="250" prefHeight="80"/>
+                                                
+                                                <Label text="Duration (weeks):" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                                                <TextField fx:id="durationField" GridPane.rowIndex="3" GridPane.columnIndex="1" prefWidth="250"/>
+                                                
+                                                <Label text="Difficulty:" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                                                <ComboBox fx:id="difficultyComboBox" GridPane.rowIndex="4" GridPane.columnIndex="1" prefWidth="250"/>
+                                            </children>
+                                        </GridPane>
+
+                                        <Separator/>
+                                        
+                                        <Label text="Add Exercises" styleClass="card-header"/>
+                                        <GridPane hgap="10" vgap="10">
+                                            <children>
+                                                <Label text="Exercise:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                                <ComboBox fx:id="exerciseComboBox" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="200"/>
+                                                
+                                                <Label text="Day:" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+                                                <ComboBox fx:id="dayComboBox" GridPane.rowIndex="0" GridPane.columnIndex="3" prefWidth="120"/>
+                                                
+                                                <Label text="Sets:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                                <TextField fx:id="setsField" GridPane.rowIndex="1" GridPane.columnIndex="1" prefWidth="80"/>
+                                                
+                                                <Label text="Reps:" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+                                                <TextField fx:id="repsField" GridPane.rowIndex="1" GridPane.columnIndex="3" prefWidth="80"/>
+                                                
+                                                <Label text="Weight (lbs):" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                                                <TextField fx:id="weightField" GridPane.rowIndex="2" GridPane.columnIndex="1" prefWidth="80"/>
+                                                
+                                                <Label text="Rest (s):" GridPane.rowIndex="2" GridPane.columnIndex="2"/>
+                                                <TextField fx:id="restField" GridPane.rowIndex="2" GridPane.columnIndex="3" prefWidth="80"/>
+                                                
+                                                <Button text="Add to Plan" styleClass="success-button" onAction="#handleAddExercise" 
+                                                        GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                                            </children>
+                                        </GridPane>
+                                        
+                                        <TableView fx:id="planExercisesTable" prefHeight="200">
+                                            <columns>
+                                                <TableColumn fx:id="planExerciseNameColumn" text="Exercise" prefWidth="150"/>
+                                                <TableColumn fx:id="planExerciseDayColumn" text="Day" prefWidth="100"/>
+                                                <TableColumn fx:id="planExerciseSetsColumn" text="Sets" prefWidth="60"/>
+                                                <TableColumn fx:id="planExerciseRepsColumn" text="Reps" prefWidth="60"/>
+                                                <TableColumn fx:id="planExerciseWeightColumn" text="Weight" prefWidth="80"/>
+                                                <TableColumn fx:id="planExerciseActionsColumn" text="Actions" prefWidth="100"/>
+                                            </columns>
+                                        </TableView>
+
+                                        <HBox spacing="10">
+                                            <children>
+                                                <Button text="Save &amp; Publish Plan" styleClass="primary-button" onAction="#createWorkoutPlan"/>
+                                                <Button text="AI Suggestion" styleClass="secondary-button" onAction="#addExercises"/>
+                                                <Button text="Clear All" styleClass="danger-button" onAction="#clearWorkoutPlanForm"/>
+                                            </children>
+                                        </HBox>
+                                    </children>
+                                </VBox>
+                            </children>
+                        </VBox>
+                        
+                    </children>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </center>
+</BorderPane>

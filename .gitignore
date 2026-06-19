@@ -1,0 +1,15 @@
+# Java compiled class files
+*.class
+
+# Crash logs
+hs_err_pid*
+replay_pid*
+
+# IDE settings
+.vscode/
+
+# OS temporary files
+Thumbs.db
+db/
+Desktop.ini
+.DS_Store
